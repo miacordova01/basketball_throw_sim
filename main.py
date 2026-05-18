@@ -1,21 +1,39 @@
 import mujoco
 import mujoco.viewer
 import numpy as np
+from control.throw_controller import compute_throw_velocity
 
 model = mujoco.MjModel.from_xml_path("models/world.xml")
 data = mujoco.MjData(model)
 
-time = 0
+time = 0.0
 
-with mujoco.viewer.launch_passive(model, data) as viewer:
+ball_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "ball")
+hoop_id = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "hoop")
 
-    while viewer.is_running():
+def get_body_pos(data, body_id):
+    return data.xpos[body_id].copy()
 
-        # Move hoop sinusoidally
-        data.qpos[7] = 0.5 * np.sin(time)
+try:
+    viewer = mujoco.viewer.launch_passive(model, data)
+except Exception as e:
+    print("Viewer failed to launch:", e)
+    print("Try running on a machine with OpenGL support.")
+    exit()
 
-        mujoco.mj_step(model, data)
+while viewer.is_running():
+    # Hoop motion
+    data.qpos[-1] = 0.5 * np.sin(time)
 
-        viewer.sync()
+    ball_pos = get_body_pos(data, ball_id)
+    hoop_pos = get_body_pos(data, hoop_id)
 
-        time += 0.01
+    # Throw trigger
+    if abs(time - 2.0) < 0.01:
+        v = compute_throw_velocity(ball_pos, hoop_pos)
+        data.qvel[:3] = v
+
+    mujoco.mj_step(model, data)
+    viewer.sync()
+
+    time += 0.01

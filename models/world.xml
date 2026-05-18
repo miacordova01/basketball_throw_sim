@@ -18,21 +18,16 @@
         </body>
 
         <!-- Moving Hoop -->
-        <body name="hoop" pos="3 0 1.5">
+<body name="hoop" pos="2 0 1.5">
 
-            <!-- rail -->
-            <joint
-                name="rail_joint"
-                type="slide"
-                axis="1 0 0"/>
+    <joint name="hoop_slide" type="slide" axis="1 0 0"/>
 
-            <!-- rim -->
-            <geom
-                type="cylinder"
-                size="0.23 0.02"
-                rgba="1 0 0 1"/>
+    <geom
+        type="cylinder"
+        size="0.25 0.02"
+        rgba="1 0 0 1"/>
 
-        </body>
+</body>
 
     </worldbody>
 
